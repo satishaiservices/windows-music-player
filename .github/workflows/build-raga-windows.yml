@@ -104,11 +104,11 @@ jobs:
       - name: Verify native x64 DLLs and PE security flags
         shell: pwsh
         run: |
-          $required = @('bass.dll','bass_fx.dll','bassflac.dll','bass_aac.dll','bassopus.dll','basswma.dll','bassalac.dll','bass_ape.dll','basswv.dll')
+          $required = @('bass.dll','bass_fx.dll','bassflac.dll','bass_aac.dll','bassopus.dll','basswma.dll','bassalac.dll','bassape.dll','basswv.dll')
           foreach ($dll in $required) {
             $path = Join-Path "publish/win-x64" $dll
             if (-not (Test-Path $path)) {
-              Write-Error "Missing native DLL in publish output: $dll"
+              Write-Output "::error::Missing native DLL in publish output: $dll"
               exit 1
             }
           }
@@ -118,6 +118,10 @@ jobs:
             Select-Object -First 1 -ExpandProperty FullName
           if ($editbin) {
             & $editbin /HIGHENTROPYVA /DYNAMICBASE /NXCOMPAT "publish/win-x64/Raga.exe"
+            if ($LASTEXITCODE -ne 0) {
+              Write-Output "::error::editbin failed with exit code $LASTEXITCODE"
+              exit $LASTEXITCODE
+            }
           }
 
       - name: Install Inno Setup

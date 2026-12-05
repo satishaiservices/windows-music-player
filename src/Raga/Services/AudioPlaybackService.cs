@@ -21,6 +21,7 @@ public sealed class AudioPlaybackService : IDisposable
         "bassopus.dll",
         "basswma.dll",
         "bassalac.dll",
+        "bassape.dll",
         "bass_ape.dll",
         "basswv.dll"
     ];
