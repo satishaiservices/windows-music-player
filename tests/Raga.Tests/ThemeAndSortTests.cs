@@ -153,7 +153,7 @@ public sealed class ThemeAndSortTests : IDisposable
                 Album = $"Album_{i % 50:D2}",
                 Year = 1990 + (i % 37),
                 DurationMs = 200_000,
-                IsFavorite = i < 10,
+                IsFavorite = false,
                 DateAdded = 1_700_000_000,
                 LastModifiedTicks = i
             });

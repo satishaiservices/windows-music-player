@@ -55,10 +55,14 @@ public sealed class StressAndResilienceTests : IDisposable
         Assert.Equal(7800, allTracks.Select(static t => t.Id).Distinct().Count());
         Assert.Equal(7800, allTracks.Select(static t => t.FilePath).Distinct(StringComparer.OrdinalIgnoreCase).Count());
 
-        // 5. Toggle favorites on a sample of tracks.
+        // 5. Toggle favorites on a sample of tracks (including matches for Artist_001).
         for (int i = 0; i < 25; i++)
         {
             await db.SetTrackFavoriteAsync(allTracks[i].Id, true);
+        }
+        foreach (TrackRecord match in allTracks.Where(static t => t.Artist == "Artist_001").Take(5))
+        {
+            await db.SetTrackFavoriteAsync(match.Id, true);
         }
 
         // Warm up SQLite connection & page cache before measuring query latency.
