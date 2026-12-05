@@ -76,6 +76,21 @@ jobs:
       - name: Run full xUnit QA suite
         run: dotnet test Raga.sln --configuration Release --no-build --logger "trx;LogFileName=raga-qa-results.trx" --verbosity normal
 
+      - name: Report failed test details
+        if: failure()
+        shell: pwsh
+        run: |
+          $trxFiles = Get-ChildItem -Recurse -Filter "raga-qa-results.trx"
+          foreach ($file in $trxFiles) {
+            [xml]$trx = Get-Content $file.FullName
+            $failed = $trx.TestRun.Results.UnitTestResult | Where-Object { $_.outcome -eq 'Failed' }
+            foreach ($t in $failed) {
+              $msg = ($t.Output.ErrorInfo.Message -replace "`r?`n", " ")
+              $stack = ($t.Output.ErrorInfo.StackTrace -replace "`r?`n", " | ")
+              Write-Output "::error::FAILED TEST [$($t.testName)]: $msg -- $stack"
+            }
+          }
+
       - name: Upload xUnit test results
         if: always()
         uses: actions/upload-artifact@v4

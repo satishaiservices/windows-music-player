@@ -36,6 +36,7 @@ public sealed class LibraryDatabase
         await using var connection = await OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = """
+            PRAGMA journal_mode=WAL;
             CREATE TABLE IF NOT EXISTS Tracks (
                 Id INTEGER PRIMARY KEY,
                 FilePath TEXT UNIQUE NOT NULL,
@@ -412,7 +413,6 @@ public sealed class LibraryDatabase
 
         await using var pragmaCommand = connection.CreateCommand();
         pragmaCommand.CommandText = """
-            PRAGMA journal_mode=WAL;
             PRAGMA synchronous=NORMAL;
             PRAGMA foreign_keys=ON;
             PRAGMA busy_timeout=5000;
