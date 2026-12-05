@@ -61,6 +61,15 @@ public static class AudioMetadataReader
             {
                 using TagLib.File tagFile = TagLib.File.Create(canonicalPath);
                 TagLib.Tag? tag = tagFile.Tag;
+                long durationMs = tagFile.Properties is not null
+                    ? Math.Max(0L, (long)tagFile.Properties.Duration.TotalMilliseconds)
+                    : 0L;
+
+                if (tagFile.PossiblyCorrupt ||
+                    (durationMs <= 0 && string.IsNullOrWhiteSpace(tag?.Title)))
+                {
+                    return null;
+                }
 
                 string? title = CleanTagValue(tag?.Title) ?? fallbackTitle;
                 string? artist = CleanTagValue(tag?.FirstPerformer)
@@ -71,9 +80,6 @@ public static class AudioMetadataReader
                 int? year = tag is not null && tag.Year is > 0 and <= 9999
                     ? (int)tag.Year
                     : null;
-                long durationMs = tagFile.Properties is not null
-                    ? Math.Max(0L, (long)tagFile.Properties.Duration.TotalMilliseconds)
-                    : 0L;
 
                 return new TrackRecord
                 {
