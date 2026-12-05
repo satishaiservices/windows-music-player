@@ -1,0 +1,152 @@
+name: Build, Test, and Package Raga (Windows x64)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-package:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Fetch official BASS x64 native binaries
+        shell: pwsh
+        run: |
+          $nativeDir = "src/Raga/NativeLibs/x64"
+          $tempDir = "$env:RUNNER_TEMP/bass-downloads"
+          New-Item -ItemType Directory -Force -Path $nativeDir, $tempDir | Out-Null
+
+          $archives = @(
+            @{ Name = "bass24.zip";      Url = "https://www.un4seen.com/files/bass24.zip" },
+            @{ Name = "bass_fx24.zip";   Url = "https://www.un4seen.com/files/z/0/bass_fx24.zip" },
+            @{ Name = "bassflac24.zip";  Url = "https://www.un4seen.com/files/bassflac24.zip" },
+            @{ Name = "bass_aac24.zip";  Url = "https://www.un4seen.com/files/z/2/bass_aac24.zip" },
+            @{ Name = "bassopus24.zip";  Url = "https://www.un4seen.com/files/bassopus24.zip" },
+            @{ Name = "basswma24.zip";   Url = "https://www.un4seen.com/files/basswma24.zip" },
+            @{ Name = "bassalac24.zip";  Url = "https://www.un4seen.com/files/bassalac24.zip" },
+            @{ Name = "bassape24.zip";   Url = "https://www.un4seen.com/files/bassape24.zip" },
+            @{ Name = "basswv24.zip";    Url = "https://www.un4seen.com/files/basswv24.zip" }
+          )
+
+          foreach ($item in $archives) {
+            $zipPath = Join-Path $tempDir $item.Name
+            $extractDir = Join-Path $tempDir ([IO.Path]::GetFileNameWithoutExtension($item.Name))
+            Invoke-WebRequest -Uri $item.Url -OutFile $zipPath -UseBasicParsing
+            Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+
+            $x64Dlls = Get-ChildItem -Path $extractDir -Recurse -Filter "*.dll" |
+              Where-Object { $_.DirectoryName -match '[\\/](x64|amd64)$' }
+            foreach ($dll in $x64Dlls) {
+              Copy-Item -Path $dll.FullName -Destination (Join-Path $nativeDir $dll.Name) -Force
+            }
+          }
+
+          Get-ChildItem -Path $nativeDir -Filter "*.dll" | Select-Object Name, Length
+
+      - name: Restore NuGet dependencies
+        run: dotnet restore Raga.sln
+
+      - name: Dependency vulnerability audit
+        shell: pwsh
+        run: |
+          $auditOutput = dotnet list Raga.sln package --vulnerable --include-transitive | Out-String
+          Write-Host $auditOutput
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($auditOutput -match 'has the following vulnerable packages') {
+            Write-Error "Vulnerable NuGet packages detected!"
+            exit 1
+          }
+
+      - name: Build Release configuration
+        run: dotnet build Raga.sln --configuration Release --no-restore
+
+      - name: Run full xUnit QA suite
+        run: dotnet test Raga.sln --configuration Release --no-build --logger "trx;LogFileName=raga-qa-results.trx" --verbosity normal
+
+      - name: Upload xUnit test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Raga-QA-TestResults
+          path: "**/TestResults/raga-qa-results.trx"
+
+      - name: Publish self-contained win-x64 application
+        run: dotnet publish src/Raga/Raga.csproj -c Release -r win-x64 --self-contained true -o publish/win-x64
+
+      - name: Verify native x64 DLLs and PE security flags
+        shell: pwsh
+        run: |
+          $required = @('bass.dll','bass_fx.dll','bassflac.dll','bass_aac.dll','bassopus.dll','basswma.dll','bassalac.dll','bass_ape.dll','basswv.dll')
+          foreach ($dll in $required) {
+            $path = Join-Path "publish/win-x64" $dll
+            if (-not (Test-Path $path)) {
+              Write-Error "Missing native DLL in publish output: $dll"
+              exit 1
+            }
+          }
+
+          $editbin = Get-ChildItem -Path "C:\Program Files\Microsoft Visual Studio" -Recurse -Filter "editbin.exe" -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match 'Hostx64[\\/]x64' } |
+            Select-Object -First 1 -ExpandProperty FullName
+          if ($editbin) {
+            & $editbin /HIGHENTROPYVA /DYNAMICBASE /NXCOMPAT "publish/win-x64/Raga.exe"
+          }
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Compile RagaSetup.exe installer
+        shell: pwsh
+        run: |
+          $iscc = "C:\ProgramData\Chocolatey\bin\iscc.exe"
+          if (-not (Test-Path $iscc)) {
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc "installer\RagaSetup.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "dist\RagaSetup.exe")) {
+            Write-Error "RagaSetup.exe was not generated."
+            exit 1
+          }
+
+      - name: Compute RagaSetup.exe SHA-256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -Path "dist\RagaSetup.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  RagaSetup.exe" | Out-File -FilePath "dist\RagaSetup.exe.sha256" -Encoding ascii -NoNewline
+          Get-Content "dist\RagaSetup.exe.sha256"
+
+      - name: Upload RagaSetup.exe and SHA-256 checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: RagaSetup-win-x64
+          path: |
+            dist/RagaSetup.exe
+            dist/RagaSetup.exe.sha256
+
+      - name: Attach installer to GitHub Release (tagged builds)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag "dist\RagaSetup.exe" "dist\RagaSetup.exe.sha256" --title "Raga $tag" --generate-notes
+          } else {
+            gh release upload $tag "dist\RagaSetup.exe" "dist\RagaSetup.exe.sha256" --clobber
+          }

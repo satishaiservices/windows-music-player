@@ -1,0 +1,28 @@
+## .NET / Visual Studio / Rider
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+## Local app data / SQLite test artifacts
+*.db
+*.db-shm
+*.db-wal
+crash.log
+ThumbCache/
+src/Raga/NativeLibs/
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store

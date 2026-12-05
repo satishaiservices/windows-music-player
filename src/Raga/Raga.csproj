@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+
+    <!-- Executable Metadata & Authenticode / AV False-Positive Hygiene -->
+    <AssemblyName>Raga</AssemblyName>
+    <RootNamespace>Raga</RootNamespace>
+    <AssemblyTitle>Raga</AssemblyTitle>
+    <Product>Raga Music Player</Product>
+    <Company>Satish Yadav</Company>
+    <Authors>Satish Yadav</Authors>
+    <Copyright>Copyright © 2026 Satish Yadav (www.satishyadav.in)</Copyright>
+    <Description>Raga — 100% Offline Native Windows 11 Desktop Music Player</Description>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+
+    <!-- Standard PE Security Flags & Clean Unpacked Output -->
+    <HighEntropyVA>true</HighEntropyVA>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>embedded</DebugType>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ManagedBass" Version="4.0.2" />
+    <PackageReference Include="ManagedBass.Fx" Version="4.0.2" />
+    <PackageReference Include="ManagedBass.Flac" Version="4.0.2" />
+    <PackageReference Include="ManagedBass.Aac" Version="4.0.2" />
+    <PackageReference Include="ManagedBass.Opus" Version="4.0.2" />
+    <PackageReference Include="ManagedBass.Wma" Version="4.0.2" />
+    <PackageReference Include="ManagedBass.Alac" Version="4.0.2" />
+    <PackageReference Include="ManagedBass.Ape" Version="4.0.2" />
+    <PackageReference Include="ManagedBass.Wv" Version="4.0.2" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.0" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="NativeLibs\x64\*.dll" Condition="Exists('NativeLibs\x64')">
+      <Link>%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

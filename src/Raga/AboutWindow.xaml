@@ -1,0 +1,179 @@
+<Window x:Class="Raga.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About Raga"
+        Width="600"
+        Height="560"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource RagaBackgroundBrush}"
+        Foreground="{DynamicResource RagaTextBrush}">
+
+    <Grid Margin="26,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,16">
+            <Border DockPanel.Dock="Left"
+                    Width="46"
+                    Height="46"
+                    CornerRadius="12"
+                    Background="{DynamicResource RagaPrimaryBrush}"
+                    Margin="0,0,14,0">
+                <TextBlock Text="&#xE8D6;"
+                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                           FontSize="22"
+                           Foreground="{DynamicResource RagaPrimaryForegroundBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Border>
+
+            <StackPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Raga"
+                               FontSize="22"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource RagaTextBrush}" />
+                    <Border Margin="10,0,0,0"
+                            Padding="8,2"
+                            CornerRadius="6"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource RagaSurfaceBrush}"
+                            BorderThickness="1"
+                            BorderBrush="{DynamicResource RagaBorderBrush}">
+                        <TextBlock Text="v1.0.0"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource RagaPrimaryBrush}" />
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="100% Offline Native Windows 11 Desktop Music Player"
+                           FontSize="12"
+                           Margin="0,2,0,0"
+                           Foreground="{DynamicResource RagaSecondaryTextBrush}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Developer Bio & Contact Links -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Padding="16"
+                        CornerRadius="10"
+                        Background="{DynamicResource RagaSurfaceBrush}"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource RagaBorderBrush}"
+                        Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock TextWrapping="Wrap"
+                                   LineHeight="21"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource RagaTextBrush}"
+                                   Text="This Free Application is Created by “Satish Yadav”, A Computer Science Engineer with Engineering and Master’s Degrees in Computer Science Engineering and Information Technology and various Global Tech Certifications like A+, N+, Linux,+ CCNA, JS, CSS, C++, Python, SEO, AI/ML, AI Development, AI Tools, etc. Professionally, a Software Development Engineer and A Creative Freelancer with around 14+ years of experience in Tech Fields like Hardware Administration, Advanced Network Engineering, Web Development, Software Development, Cloud Infrastructure and AI/ML, and have worked with different startups and various global brand names like “Taboola and MSN”" />
+
+                        <TextBlock Text="Want to talk and join me for work? Feel free to contact me at:"
+                                   FontWeight="SemiBold"
+                                   FontSize="13"
+                                   Margin="0,12,0,0"
+                                   Foreground="{DynamicResource RagaPrimaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Contact Rows -->
+                <Border Padding="14"
+                        CornerRadius="10"
+                        Background="{DynamicResource RagaSurfaceBrush}"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource RagaBorderBrush}">
+                    <StackPanel>
+                        <!-- Email -->
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="128" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Email:" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource RagaSecondaryTextBrush}" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center">
+                                <Hyperlink Click="Link_Click" Tag="mailto:hello@satishyadav.in" Foreground="{DynamicResource RagaPrimaryBrush}">
+                                    <Run Text="hello@satishyadav.in" />
+                                </Hyperlink>
+                            </TextBlock>
+                            <Button Grid.Column="2" Content="Copy" Padding="10,4" Tag="hello@satishyadav.in" Click="Copy_Click" />
+                        </Grid>
+
+                        <!-- Website -->
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="128" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Website:" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource RagaSecondaryTextBrush}" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center">
+                                <Hyperlink Click="Link_Click" Tag="https://www.satishyadav.in" Foreground="{DynamicResource RagaPrimaryBrush}">
+                                    <Run Text="www.satishyadav.in" />
+                                </Hyperlink>
+                            </TextBlock>
+                            <Button Grid.Column="2" Content="Copy" Padding="10,4" Tag="https://www.satishyadav.in" Click="Copy_Click" />
+                        </Grid>
+
+                        <!-- Phone / WhatsApp -->
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="128" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Phone/WhatsApp:" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource RagaSecondaryTextBrush}" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center">
+                                <Hyperlink Click="Link_Click" Tag="https://wa.me/919738330729" Foreground="{DynamicResource RagaPrimaryBrush}">
+                                    <Run Text="+91-973-833-0729 (India)" />
+                                </Hyperlink>
+                            </TextBlock>
+                            <Button Grid.Column="2" Content="Copy" Padding="10,4" Tag="+91-973-833-0729" Click="Copy_Click" />
+                        </Grid>
+
+                        <!-- LinkedIn -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="128" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="LinkedIn:" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource RagaSecondaryTextBrush}" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                <Hyperlink Click="Link_Click" Tag="https://www.linkedin.com/in/satish-yadav-69133317a/" Foreground="{DynamicResource RagaPrimaryBrush}">
+                                    <Run Text="https://www.linkedin.com/in/satish-yadav-69133317a/" />
+                                </Hyperlink>
+                            </TextBlock>
+                            <Button Grid.Column="2" Content="Copy" Padding="10,4" Tag="https://www.linkedin.com/in/satish-yadav-69133317a/" Click="Copy_Click" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer -->
+        <DockPanel Grid.Row="2" Margin="0,16,0,0">
+            <TextBlock x:Name="CopyFeedbackText"
+                       DockPanel.Dock="Left"
+                       VerticalAlignment="Center"
+                       FontSize="12"
+                       Foreground="{DynamicResource RagaPrimaryBrush}" />
+            <Button DockPanel.Dock="Right"
+                    Content="Close"
+                    IsDefault="True"
+                    IsCancel="True"
+                    HorizontalAlignment="Right"
+                    Padding="20,7"
+                    Background="{DynamicResource RagaPrimaryBrush}"
+                    Foreground="{DynamicResource RagaPrimaryForegroundBrush}"
+                    Click="Close_Click" />
+        </DockPanel>
+    </Grid>
+</Window>
