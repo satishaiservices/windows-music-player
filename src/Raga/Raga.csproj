@@ -43,7 +43,7 @@
     <PackageReference Include="ManagedBass.Alac" Version="4.0.2" />
     <PackageReference Include="ManagedBass.Ape" Version="4.0.2" />
     <PackageReference Include="ManagedBass.Wv" Version="4.0.2" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.23" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
   </ItemGroup>
 
