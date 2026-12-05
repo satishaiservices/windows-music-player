@@ -45,11 +45,11 @@ public sealed class LibraryDatabaseTests : IDisposable
             }
         }
 
-        Assert.Contains("IX_Tracks_Title", indexNames);
-        Assert.Contains("IX_Tracks_Artist", indexNames);
-        Assert.Contains("IX_Tracks_Album", indexNames);
-        Assert.Contains("IX_Tracks_Year", indexNames);
-        Assert.Contains("IX_Tracks_IsFavorite", indexNames);
+        Assert.True(indexNames.Contains("IX_Tracks_Title"));
+        Assert.True(indexNames.Contains("IX_Tracks_Artist"));
+        Assert.True(indexNames.Contains("IX_Tracks_Album"));
+        Assert.True(indexNames.Contains("IX_Tracks_Year"));
+        Assert.True(indexNames.Contains("IX_Tracks_IsFavorite"));
     }
 
     [Fact]

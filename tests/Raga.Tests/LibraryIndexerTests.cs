@@ -36,7 +36,7 @@ public sealed class LibraryIndexerTests : IDisposable
 
         foreach (string ext in expected)
         {
-            Assert.Contains(ext, AudioMetadataReader.SupportedExtensions);
+            Assert.True(AudioMetadataReader.SupportedExtensions.Contains(ext), $"Expected extension {ext} to be supported.");
         }
     }
 
